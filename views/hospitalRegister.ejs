@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register a hospital</title>
+    <link rel="stylesheet" href="/css/vendor/bootstrap-5.3.3.min.css">
+    <style>
+        body { min-height: 100vh; background: #f4f7f9; color: #243746; }
+        .register-page { max-width: 760px; margin: 2.5rem auto; padding: 0 1rem; }
+        .register-card { border: 0; border-radius: 14px; box-shadow: 0 12px 36px rgba(25, 45, 60, .12); }
+        .form-label { font-weight: 600; }
+        .required::after { content: ' *'; color: #b42318; }
+    </style>
+</head>
+<body>
+    <main class="register-page">
+        <div class="mb-4"><a class="text-decoration-none" href="/user/login">&larr; Back to login</a></div>
+        <section class="card register-card">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3 mb-2">Register your hospital</h1>
+                <p class="text-muted mb-4">Submit your hospital details for review. A numeric Hospital ID will be assigned automatically.</p>
+                <% if (submitted) { %>
+                    <div class="alert alert-success" role="status">Registration submitted. Your hospital is now under review. We’ll use the contact details you provided to follow up.</div>
+                    <% if (hospitalId) { %><div class="text-center mt-2">Assigned Hospital ID: <strong><%= hospitalId %></strong></div><% } %>
+                <% } else { %>
+                    <% if (errorMessage) { %><div class="alert alert-danger" role="alert"><%= errorMessage %></div><% } %>
+                    <form method="POST" action="/hospital/register">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label required" for="hospitalName">Hospital name</label>
+                                <input class="form-control" id="hospitalName" name="Name" maxlength="160" value="<%= formValues.Name || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="hospitalNameHindi">Hospital name (Hindi)</label>
+                                <input class="form-control" id="hospitalNameHindi" name="NameHindi" value="<%= formValues.NameHindi || '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="registrationNumber">Registration number</label>
+                                <input class="form-control" id="registrationNumber" name="RegistrationNumber" value="<%= formValues.RegistrationNumber || '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required" for="contactName">Contact person</label>
+                                <input class="form-control" id="contactName" name="ContactName" maxlength="120" value="<%= formValues.ContactName || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required" for="contactEmail">Contact email</label>
+                                <input class="form-control" id="contactEmail" name="Email" type="email" maxlength="180" value="<%= formValues.Email || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="mobile">Phone</label>
+                                <input class="form-control" id="mobile" name="Mobile" type="tel" maxlength="40" value="<%= formValues.Mobile || '' %>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="phone">Landline</label>
+                                <input class="form-control" id="phone" name="Phone" type="tel" value="<%= formValues.Phone || '' %>">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="address">Address</label>
+                                <textarea class="form-control" id="address" name="Address" rows="3" maxlength="500"><%= formValues.Address || '' %></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="addressHindi">Address (Hindi)</label>
+                                <textarea class="form-control" id="addressHindi" name="AddressHindi" rows="2"><%= formValues.AddressHindi || '' %></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="logoPath">Logo path or URL</label>
+                                <input class="form-control" id="logoPath" name="LogoPath" value="<%= formValues.LogoPath || '' %>" placeholder="/images/hospital-logo.png">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="otherDescription">Additional hospital description</label>
+                                <textarea class="form-control" id="otherDescription" name="OtherDescription" rows="2"><%= formValues.OtherDescription || '' %></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="otherDescription1">Footer / note line 1</label>
+                                <input class="form-control" id="otherDescription1" name="OtherDescription1" value="<%= formValues.OtherDescription1 || '' %>">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="otherDescription2">Footer / note line 2</label>
+                                <input class="form-control" id="otherDescription2" name="OtherDescription2" value="<%= formValues.OtherDescription2 || '' %>">
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Doctors</label>
+                                    <button class="btn btn-sm btn-outline-primary" id="addDoctorConfig" type="button">Add doctor</button>
+                                </div>
+                                <div id="doctorConfigRows" data-initial="<%= typeof formValues.Doctors === 'string' ? formValues.Doctors : JSON.stringify(formValues.Doctors || []) %>"></div>
+                                <input type="hidden" id="Doctors" name="Doctors" value="[]">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100 mt-4" type="submit">Submit for review</button>
+                    </form>
+                <% } %>
+            </div>
+        </section>
+    </main>
+    <script src="/js/hospitalConfigForm.js"></script>
+    <script>
+        const registrationForm = document.querySelector('form');
+        if (registrationForm) {
+            registrationForm.addEventListener('submit', () => {
+                document.getElementById('Doctors').value = JSON.stringify(window.readHospitalDoctors());
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/vendor/bootstrap-5.3.3.min.css" />
+    <title>Login</title>
+</head>
+<style>
+    body { min-height: 100vh; width: 100%; background: #f4f7f9; }
+    .main-body { width: min(92%, 520px); margin: 4rem auto; padding: 2rem; background: white; border-radius: 12px; box-shadow: 0 12px 36px rgba(25, 45, 60, .16); }
+    .login-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1.25rem 0; }
+    .login-mode { border: 1px solid #cbd5dc; border-radius: 8px; padding: .8rem; text-align: center; cursor: pointer; }
+    .login-mode:has(input:checked) { border-color: #025e73; background: #eaf5f7; color: #025e73; font-weight: 600; }
+    .login-mode input { margin-right: .4rem; }
+</style>
+<body>
+    <div style="font-size: clamp(25px, 5vw, 35px); text-align: center; font-weight: bold;margin-top: 3%;">Welcome to Hospital Management</div>
+    <div class="main-body">
+        <h3 id="loginHeading" style="font-weight: bolder !important;text-align: center;color: rgb(2, 94, 115);"><%= hospitalConfig.name %></h3>
+        <h5 style="text-align: center;">Please Login to continue</h5>
+        <form action="/user/authenticate" method="POST">
+            <div class="login-modes" role="radiogroup" aria-label="Login account type">
+                <label class="login-mode"><input type="radio" name="loginType" value="hospital" checked> Hospital account</label>
+                <label class="login-mode"><input type="radio" name="loginType" value="platform"> Platform admin</label>
+            </div>
+            <div id="loginModeHint" class="text-muted small mb-3">Your username identifies your hospital.</div>
+            <div class="form-floating mb-4">
+                <input type="text" class="form-control" id="email" name="email" placeholder="name@example.com" autocomplete="username" required>
+                <label for="email">Email / Username <span>*</span></label>
+            </div>
+            <div class="form-floating mb-4">
+                <input type="password" class="form-control" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+                <label for="password">Password <span>*</span></label>
+            </div>
+            <div style="width: 100%; display: flex; justify-content: center;">
+                <button id="submitButton" type="submit" style="width: 70%;" class="btn btn-success">Login to hospital</button>
+            </div>
+        </form>
+        <div class="text-center text-danger mt-3" aria-live="polite"><%= typeof errorMessage !== 'undefined' ? errorMessage : '' %></div>
+        <div class="text-center mt-3"><a href="/hospital/register">Register your hospital</a></div>
+    </div>
+    <script>
+        const modeInputs = document.querySelectorAll('input[name="loginType"]');
+        const loginHeading = document.getElementById('loginHeading');
+        const submitButton = document.getElementById('submitButton');
+        const loginModeHint = document.getElementById('loginModeHint');
+        modeInputs.forEach((input) => input.addEventListener('change', () => {
+            const isPlatform = input.checked && input.value === 'platform';
+            if (!input.checked) return;
+            loginHeading.textContent = isPlatform ? 'Platform administration' : '<%= hospitalConfig.name %>';
+            submitButton.textContent = isPlatform ? 'Login as platform admin' : 'Login to hospital';
+            loginModeHint.textContent = isPlatform ? 'Use your platform admin username.' : 'Your username identifies your hospital.';
+        }));
+    </script>
+</body>
+</html>
