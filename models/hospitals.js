@@ -25,8 +25,11 @@ const Hospitals = new mongoose.Schema({
     Doctors: { type: [HospitalDoctor], default: [] },
     ContactName: { type: String, trim: true, default: '' },
     Email: { type: String, trim: true, lowercase: true, default: '' },
+    externalApiKeyHash: { type: String, select: false },
     Status: { type: String, enum: ['under_review', 'ready_for_approval', 'approved', 'rejected'], default: 'under_review' },
     isActive: { type: Boolean, default: false }
 }, { timestamps: true });
+
+Hospitals.index({ externalApiKeyHash: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Hospital', Hospitals);

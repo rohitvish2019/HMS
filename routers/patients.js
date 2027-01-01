@@ -2,6 +2,7 @@ const express = require('express');
 const Router = express.Router();
 const PatientsController = require('../controllers/patients')
 const passport = require('../configs/passport-local-strategy')
+const authenticateHospitalApiKey = require('../middleware/hospitalApiKey');
 Router.post('/addVisit',passport.checkAuthentication,  PatientsController.addVisitAndPatient);
 Router.get('/getAppointments/today', passport.checkAuthentication, PatientsController.getAppointmentsToday);
 Router.get('/getAppointments/old', passport.checkAuthentication, PatientsController.oldAppointmentsHome);
@@ -49,9 +50,9 @@ Router.get('/recentReports', passport.checkAuthentication, PatientsController.re
 
 //External APIs
 
-Router.post('/external/saveAppointment', PatientsController.addVisitAndPatientExternal);
+Router.post('/external/saveAppointment', authenticateHospitalApiKey, PatientsController.addVisitAndPatientExternal);
 
-Router.post("/hmis", PatientsController.hmisReport);
-Router.post("/birthData", PatientsController.birthData);
+Router.post("/hmis", authenticateHospitalApiKey, PatientsController.hmisReport);
+Router.post("/birthData", authenticateHospitalApiKey, PatientsController.birthData);
 
 module.exports = Router;

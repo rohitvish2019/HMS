@@ -3,6 +3,7 @@ const User = require('../models/users');
 const Doctor = require('../models/doctors');
 const { runWithHospitalId } = require('../configs/hospitalContext');
 const generateHospitalId = require('../configs/hospitalIdGenerator');
+const crypto = require('crypto');
 
 function getHospitalDoctors(value) {
     let doctors = value || [];
@@ -202,6 +203,26 @@ module.exports.approve = async function(req, res) {
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: 'Unable to approve hospital' });
+    }
+};
+
+module.exports.rotateExternalApiKey = async function(req, res) {
+    if (!requirePlatformAdmin(req, res)) return;
+    try {
+        const hospital = await Hospital.findOne({ HospitalId: req.params.hospitalId });
+        if (!hospital) return res.status(404).json({ message: 'Hospital not found' });
+
+        const apiKey = crypto.randomBytes(32).toString('hex');
+        hospital.externalApiKeyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
+        await hospital.save();
+
+        return res.json({
+            message: 'External API key rotated. Store this key securely; it will not be shown again.',
+            apiKey
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: 'Unable to rotate external API key' });
     }
 };
 

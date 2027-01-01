@@ -12,6 +12,7 @@ Router.post('/hospitals', passport.checkAuthentication, HospitalsController.crea
 Router.post('/hospitals/:hospitalId/ready-for-approval', passport.checkAuthentication, HospitalsController.markReadyForApproval);
 Router.post('/hospitals/:hospitalId/admin', passport.checkAuthentication, HospitalsController.createHospitalAdmin);
 Router.post('/hospitals/:hospitalId/approve', passport.checkAuthentication, HospitalsController.approve);
+Router.post('/hospitals/:hospitalId/api-key', passport.checkAuthentication, HospitalsController.rotateExternalApiKey);
 Router.get('/getAllUsers', passport.checkAuthentication, UsersController.getUsers);
 Router.post('/changeStatus', passport.checkAuthentication, UsersController.changeUserData);
 Router.get('/profile', passport.checkAuthentication, UsersController.getProfile);

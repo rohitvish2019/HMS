@@ -76,6 +76,7 @@ module.exports.getUpcomingDeliveries = async function(req, res){
         }
 
         const patients = await PatientData.find({
+            hospitalId: await getHospitalIdByUserId(req.user._id),
             cedddate: {$gte:startDate, $lte:endDate},
             isCancelled:false,
             isValid:true,
@@ -96,6 +97,7 @@ module.exports.getUpcomingDeliveries = async function(req, res){
                 OPDId: {$in: patientIds},
                 isValid: true,
                 isCancelled: false,
+                hospitalId: await getHospitalIdByUserId(req.user._id),
                 GeneratedOn: {$gte: birthCertificateCutoff, $exists: true, $ne: ''}
             }).select('OPDId')
             : [];
@@ -135,7 +137,7 @@ module.exports.addVisitAndPatient = async function(req, res){
         let date = year +'-'+ (month+1).toString().padStart(2,'0') +'-'+ day; 
         console.log(req.user);
         let patient;
-        let tracker = await Tracker.findOne({});
+        let tracker = await Tracker.findOne({hospitalId: await getHospitalIdByUserId(req.user._id)});
         let newPatientId = -1 
         if(req.body.id){
             patient = await PatientData.findById(req.body.id);
@@ -230,9 +232,9 @@ module.exports.getAppointmentsToday = async function(req, res){
             }
 
             if(req.query.status == 'true'){
-                visits = await VisitData.find({Visit_date:date, isCancelled:false, Type:'OPD', Doctor: { $regex: doctorRegEx, $options:'i'}}).populate('Patient').populate('SaleId');
+                visits = await VisitData.find({Visit_date:date, hospitalId: await getHospitalIdByUserId(req.user._id), isCancelled:false, Type:'OPD', Doctor: { $regex: doctorRegEx, $options:'i'}}).populate('Patient').populate('SaleId');
             }else{
-                visits = await VisitData.find({Visit_date:date, isCancelled:false, isValid:true, Type:'OPD',Doctor: { $regex: doctorRegEx, $options:'i'}}).populate('Patient').populate('SaleId');
+                visits = await VisitData.find({Visit_date:date, hospitalId: await getHospitalIdByUserId(req.user._id), isCancelled:false, isValid:true, Type:'OPD',Doctor: { $regex: doctorRegEx, $options:'i'}}).populate('Patient').populate('SaleId');
             }
 
             if(req.xhr){
@@ -284,9 +286,9 @@ module.exports.getAppointmentsByDate = async function(req, res){
         let date = req.query.date;
         let visits;
         if(req.query.status == 'true'){
-            visits = await VisitData.find({Visit_date:date,isCancelled:false, Type:'OPD'}).populate('Patient');
+            visits = await VisitData.find({Visit_date:date, hospitalId: await getHospitalIdByUserId(req.user._id), isCancelled:false, Type:'OPD'}).populate('Patient');
         }else{
-            visits = await VisitData.find({Visit_date:date,isCancelled:false, isValid:true, Type:'OPD'}).populate('Patient');
+            visits = await VisitData.find({Visit_date:date, hospitalId: await getHospitalIdByUserId(req.user._id), isCancelled:false, isValid:true, Type:'OPD'}).populate('Patient');
         }
         return res.status(200).json({
             message: visits.length + ' Visits fetched',
@@ -307,14 +309,14 @@ module.exports.getPatientById = async function(req, res){
           let patient = await PatientData.findOne({
             $or: [
                 {Id:req.params.id},
-                {Mobile:req.params.id},
-                
+                {Mobile:req.params.id}
             ],
+            hospitalId: await getHospitalIdByUserId(req.user._id),
             isCancelled:false, isValid:true
         })
         let visit = [];
         if(patient){
-            visit = await VisitData.find({Patient:patient._id},'Fees createdAt').sort({"createdAt": -1}).limit(1);
+            visit = await VisitData.find({Patient:patient._id, hospitalId: await getHospitalIdByUserId(req.user._id)},'Fees createdAt').sort({"createdAt": -1}).limit(1);
             return res.status(200).json({
                 patient,
                 visit
@@ -335,7 +337,7 @@ module.exports.getPatientById = async function(req, res){
 
 module.exports.getAllPatients = async function(req, res){
     try{
-        const patients = await PatientData.find({ isCancelled:false, isValid:true }).sort({Name:1});
+        const patients = await PatientData.find({ isCancelled:false, isValid:true, hospitalId: await getHospitalIdByUserId(req.user._id) }).sort({Name:1});
         return res.status(200).json({
             patients
         });
@@ -369,6 +371,7 @@ module.exports.searchPatients = async function(req, res){
         const patients = await PatientData.find({
             isCancelled:false,
             isValid:true,
+            hospitalId: await getHospitalIdByUserId(req.user._id),
             $or: conditions
         }).select('Name Age Gender Mobile Address Id').sort({Name:1}).limit(25);
         return res.status(200).json({
